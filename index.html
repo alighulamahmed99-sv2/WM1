@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Weekly Manager</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--b:#6b1a2f;--b2:#43101f;--bl:#f6e9ec;--g:#141014;--g2:#000;--gl:#ece7e8;--ink:#1d1418;--line:#b9a3a9}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;margin:0;background:linear-gradient(160deg,#3a0d1b 0,#0a0507 80%) fixed;color:var(--ink);min-height:100vh}
+.bar{background:rgba(10,5,7,.97);padding:10px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--g)}
+.brand{color:#fff;font-family:Georgia,serif;font-weight:700;font-size:19px;margin-right:12px}.brand small{display:block;color:#d9a8b3;font-family:'Segoe UI',sans-serif;font-size:11px;font-weight:400}
+.bar button,.bar label{background:#5a1729;color:#f3dfe4;border:1px solid #84304a;border-radius:6px;padding:8px 13px;font-weight:600;cursor:pointer;font-size:13px}
+.bar button:hover,.bar label:hover{background:#7b2139}
+.bar button.on{background:var(--g);color:#fff;border-color:#6b6366}
+.bar .sp{flex:1}.bar .pr{background:var(--g);border-color:#6b6366;color:#fff}
+.chip{background:var(--g2);color:#fff;border-radius:6px;padding:7px 12px;font-size:13px;font-weight:600}
+.st{font-size:12px;color:#d9a8b3;padding:0 6px}.st.ok{color:#f3b6c3}.st.no{color:#ffc58a}
+.sheet{display:none;background:#fffdfb;width:210mm;max-width:100%;margin:22px auto;padding:14mm;border-radius:6px;box-shadow:0 18px 46px #0009;border-top:6px solid var(--b)}
+.sheet.active{display:block}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.kpis.k4{grid-template-columns:repeat(4,1fr)}
+.kpi{border-radius:6px;padding:12px 14px;background:var(--b);color:#fff;border-left:5px solid var(--g)}
+.kpi span{font-size:12px;color:#e8c3cb}.kpi b{display:block;font-size:21px;margin-top:2px;color:#ffd9e0}
+.kpi.neg b{color:#ffb3bf}.kpi.gr{background:var(--g2);border-left-color:#6b1a2f}.kpi.gr span{color:#d9cfd2}
+input,select{font:inherit;border:0;background:transparent;width:100%;padding:3px 6px;outline:none;color:var(--ink)}
+select{font-size:12px;height:27px;cursor:pointer}
+input:focus,select:focus{background:#f4eef0;box-shadow:inset 0 0 0 1px var(--g)}.num{text-align:right}.c{text-align:center}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:0;height:27px}
+tbody tr:nth-child(even) td{background:#faf5f6}
+th{background:var(--b);color:#fff;font-weight:600;padding:4px;font-size:13px}
+h2{text-align:center;font-family:Georgia,serif;margin:6px 0 14px;font-size:28px;color:var(--b);letter-spacing:2px}
+.meta{font-weight:700;font-size:14px;display:flex;gap:20px;margin-bottom:10px;color:var(--b)}.meta input{width:130px;border-bottom:2px solid var(--g);background:var(--gl)}
+.row2{display:flex;gap:18px;align-items:flex-start}.row2>div{flex:1;min-width:0}
+.tot td{font-weight:700;background:var(--gl)!important;color:var(--g2)}.gap{height:16px}
+.y td{background:var(--gl)!important;color:var(--g2);font-weight:700}.r td{background:var(--b)!important;color:#fff;font-weight:700}
+.o td{background:var(--bl)!important;color:var(--b);font-weight:700}.g td{background:#d8d0d2!important;font-weight:700;color:var(--g2)}.g2 td{background:var(--g)!important;color:#fff;font-weight:700}
+.ro{background:var(--gl)!important;font-weight:700;color:var(--g2)}
+.x{color:var(--b);cursor:pointer;border:0;background:none;font-weight:700;font-size:15px}
+.add{margin:8px 6px 8px 0;padding:6px 12px;cursor:pointer;border:1px dashed var(--g);border-radius:6px;background:var(--gl);color:var(--g2);font-weight:600}
+.add.m{border-color:var(--b);background:var(--bl);color:var(--b)}
+.ok2{background:var(--g);color:#fff;border:0;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:12px;font-weight:600}
+.soap th{background:var(--bl);color:var(--b);font-size:12px}.soap td.t,.soap td.gt{font-weight:700;text-align:center}
+.soap td.aso{text-align:center;font-weight:700;vertical-align:middle}.soap .sub td{font-weight:700;background:var(--bl)!important;color:var(--b)}
+.soap .zone td{font-weight:700;text-align:center;background:var(--bl)!important;color:var(--b)}
+.qa{background:var(--bl);border:1px solid var(--line);border-left:5px solid var(--b);padding:10px 12px;margin-bottom:14px;border-radius:4px}
+.qf{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.qf label{font-size:12px;font-weight:600;color:var(--b);flex:1;min-width:120px}.qf label.w{flex:2;min-width:180px}
+.qf input{background:#fff;border:1px solid var(--line);border-radius:4px;margin-top:3px;height:32px}
+.in-btn,.out-btn{border:0;border-radius:5px;padding:9px 20px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;margin-right:8px}.in-btn{background:#141014}.out-btn{background:var(--b)}
+.cb{font-size:12px}.cb th{font-size:12px}.pen td{background:#fdf6e3!important}.in{color:var(--g2);font-weight:700}.out{color:var(--b);font-weight:700}
+.late{color:var(--b);font-weight:700}.sub2{font-size:15px;color:var(--b);margin:0 0 6px;font-family:Georgia,serif}
+/* sidebar menu */
+body{padding-left:230px}
+.bar{position:fixed;left:0;top:0;bottom:0;width:230px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:6px;padding:18px 14px;border-bottom:0;border-right:3px solid var(--b);background:#0a0507;overflow-y:auto}
+.brand{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid #3a2a30}
+.bar nav{display:flex;flex-direction:column;gap:6px}
+.bar button{text-align:left;background:transparent;border-color:transparent;padding:11px 12px;font-size:14px}
+.bar button:hover{background:#2a1119}
+.bar button.on{background:var(--b);border-color:var(--b);box-shadow:inset 4px 0 0 #fff}
+.bar .pr{background:#fff;color:#0a0507;border-color:#fff;text-align:center}
+.chip{display:block;background:#1b0d12;border:1px solid #4a1d2b;color:#e9cdd4;font-weight:400}.chip b{font-size:20px;color:#fff}
+@media(max-width:800px){body{padding-left:0}.bar{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:3px solid var(--b)}.bar nav{flex-direction:row;flex-wrap:wrap}.brand{border:0;margin:0 8px 0 0;padding:0}.chip{display:inline-block}}
+@media print{body{background:#fff;padding-left:0}.noprint,.x,.add,.kpis,.bar,.ok2{display:none!important}
+.sheet{display:none!important}.sheet.active{display:block!important;box-shadow:none;margin:0;padding:0;width:100%;border-radius:0;border-top:0}
+input,select{padding:3px 5px;-webkit-appearance:none;appearance:none}.meta input{background:none}tbody tr:nth-child(even) td{background:none}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:10mm}}
+</style></head><body>
+<aside class="bar noprint">
+<div class="brand">Weekly Manager<small>Sukkur Zone</small></div>
+<nav>
+<button data-t="ledger" class="on">📒&nbsp; Ledger</button>
+<button data-t="cash">💵&nbsp; Cash Book</button>
+<button data-t="bill">🧾&nbsp; Bill Detail</button>
+<button data-t="soap">🧼&nbsp; Vital Soap Sale</button>
+</nav>
+<span class="sp"></span>
+<span class="chip">Cash In Hand<br><b id="ih">0</b></span>
+<button class="pr" onclick="window.print()">🖨 Print / PDF</button>
+</aside>
+<div class="sheet active" id="ledger"></div>
+<div class="sheet" id="cash"></div>
+<div class="sheet" id="bill"></div>
+<div class="sheet" id="soap"></div>
+
+<script>
+const D={
+ledger:{date:'14/10/2026',wend:'06.10.2026',people:[["Awais Raja",95500],["Aslam Perwaiz",20000],["Tariq Ali",28000],["Irshad Ali",89750],["M. Afzal",8000],["Lal Muhammad",20000],["Younis Bukti",10000],["Moinuddin",30000],["Malik Makin",""],["Mubeen",""],["Shoukat Ali",100000]].map(a=>({n:a[0],a:a[1]})),
+bills:[{d:'',t:'louti',a:500},{d:'',t:'lpg bill',a:5200}],inhand:2008385,incentive:13000,trader:1676998,cash:14580},
+bill:{wend:'20/11/2026',rows:[{t:'LPG Bill',a:5200},{t:'Bulb Bill',a:380},{t:'',a:1750},{t:'Louti For Home',a:500}]},
+cb:{inhand:2008385,hist:[],rows:[]},
+soap:{date:'22/11/2026',zone:'SUKKUR ZONE',mgr:'Mr ASIF IQBAL Sb',
+prods:['Vital Beauty Soap 128Gm','Vital Beauty Soap 98Gm','Vital AntiBacterial 125Gm 9Kg','Vital Fruity Soap 120Gm','Vital Fruity Soap 60Gm'],
+groups:[["ASHIQ ALI",[["Rohri",1],["Pir Goth",1],["Sukkur",""]]],["ASLAM PARWAZ",[["Naseer Abad",""],["Warah",""],["Nodero",""]]],["AWAIS RAJA",[["Ghous Pur",""],["Tangwani",""],["Kandh Kot",""]]],["TARIQ ALI",[["Jacobabad",""],["Thull",2],["Khan Pur",""],["Shikar Pur",2]]],["ABID ALI",[["Sohbat Pur",2],["Usta.Muhammad",1],["D.M Jamali",2],["Ghandhawa",""]]],["MUBEEN AHMED",[["Larkana",""],["Rato Dero",3],["Shahdad Kot",""],["Q.A Khan",""]]]]
+.map(g=>({aso:g[0],dist:g[1].map(d=>({n:d[0],v:[d[1],"","","",""]}))}))}};
+let S=JSON.parse(localStorage.getItem('wm')||'null')||JSON.parse(JSON.stringify(D));
+const N=v=>parseFloat(String(v).replace(/,/g,''))||0,F=v=>N(v).toLocaleString('en-US');
+const tdy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fd=s=>s?s.split('-').reverse().join('/'):'';
+function norm(){if(!S.cb)S.cb={rows:[]};if(!S.cb.hist)S.cb.hist=[];if(S.cb.inhand===undefined)S.cb.inhand=S.cb.open!==undefined?S.cb.open:S.ledger.inhand||0}
+norm();
+function inp(p,v,cls='',ty='text'){return `<input type="${ty}" class="${cls}" data-k="${p}" value="${String(v??'').replace(/"/g,'&quot;')}">`}
+function sel(p,v,o){return `<select data-k="${p}">${o.map(x=>{const a=Array.isArray(x)?x:[x,x];return `<option value="${a[0]}"${a[0]==v?' selected':''}>${a[1]}</option>`}).join('')}</select>`}
+function setp(p,v){const k=p.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
+const arr=p=>{let a=S;p.split('.').forEach(x=>a=a[x]);return a};
+function R(){
+const L=S.ledger,C=S.cb,nb=a=>a.filter(r=>!r.p&&N(r.a)).length;
+document.getElementById('ledger').innerHTML=`
+<div class="kpis noprint"><div class="kpi"><span>Names Total</span><b id="k1"></b></div><div class="kpi"><span>Amount Total</span><b id="k2"></b></div><div class="kpi" id="k3c"><span>Final G.Total</span><b id="k3"></b></div></div>
+<div class="meta">DATE: ${inp('ledger.date',L.date)} W.END: ${inp('ledger.wend',L.wend)}</div>
+<div class="row2"><div><table><tr><th style="width:30px">S.no</th><th>Name</th><th style="width:110px">Amount</th><th class="noprint" style="width:24px"></th></tr>
+${L.people.map((p,i)=>`<tr><td class="c">${i+1}</td><td>${inp(`ledger.people.${i}.n`,p.n)}</td><td>${inp(`ledger.people.${i}.a`,p.a,'num')}</td><td class="noprint"><button class="x" onclick="del('ledger.people',${i})">×</button></td></tr>`).join('')}
+<tr class="tot"><td colspan="2" class="c">G.TOTAL</td><td class="num" style="padding:3px 6px" id="lp"></td><td class="noprint"></td></tr></table>
+<button class="add" onclick="add('ledger.people',{n:'',a:''})">+ Add Name</button></div>
+<div><table><tr><th style="width:70px">DATE</th><th>BILL,s Detail</th><th style="width:90px">Amount</th><th class="noprint" style="width:24px"></th></tr>
+${L.bills.map((b,i)=>`<tr><td>${inp(`ledger.bills.${i}.d`,b.d)}</td><td>${inp(`ledger.bills.${i}.t`,b.t)}</td><td>${inp(`ledger.bills.${i}.a`,b.a,'num')}</td><td class="noprint"><button class="x" onclick="del('ledger.bills',${i})">×</button></td></tr>`).join('')}
+<tr><td colspan="2" class="c"><b>BILL's TOTAL</b></td><td class="num" style="padding:3px 6px"><b id="lb"></b></td><td class="noprint"></td></tr></table>
+<button class="add" onclick="add('ledger.bills',{d:'',t:'',a:''})">+ Add Bill</button></div></div>
+<div class="gap"></div>
+<div class="row2"><div><table>
+<tr><td><b>IN HAND BALANCE</b></td><td style="width:110px">${inp('ledger.inhand',L.inhand,'num')}</td></tr>
+<tr><td><b>TARGET INCENTIVE</b></td><td>${inp('ledger.incentive',L.incentive,'num')}</td></tr>
+<tr class="y"><td class="c">TOTAL</td><td class="num" style="padding:3px 6px" id="l1"></td></tr></table></div>
+<div><table>
+<tr><td><b>IN HAND BALANCE</b></td><td class="num" style="width:110px;padding:3px 6px" id="l2"></td></tr>
+<tr><td><b>AMOUNT TOTAL</b></td><td class="num" style="padding:3px 6px" id="l3"></td></tr>
+<tr class="r"><td class="c">G.TOTAL</td><td class="num" style="padding:3px 6px" id="l4"></td></tr></table></div></div>
+<div class="gap"></div><div style="width:48%"><table>
+<tr class="o"><td>AS TRADER,s COPY</td><td style="width:110px">${inp('ledger.trader',L.trader,'num')}</td></tr>
+<tr class="g"><td>CASH</td><td>${inp('ledger.cash',L.cash,'num')}</td></tr>
+<tr class="g2"><td>G.TOTAL</td><td class="num" style="padding:3px 6px" id="l5"></td></tr></table></div>`;
+
+document.getElementById('cash').innerHTML=`
+<h2>CASH BOOK</h2>
+<div class="kpis k4 noprint"><div class="kpi gr"><span>Cash In Hand</span><b id="c1"></b></div><div class="kpi"><span>Total Cash In</span><b id="c2"></b></div><div class="kpi"><span>Total Cash Out</span><b id="c3"></b></div><div class="kpi gr"><span>Expected Cash In</span><b id="c4"></b></div></div>
+<div class="qa noprint"><b style="color:var(--b)">Add balance to Cash In Hand</b>
+<div class="qf"><label>Date<input type="date" id="bd" value="${tdy()}"></label><label class="w">Note<input id="bt" placeholder="e.g. Cash received from office"></label><label>Amount<input id="ba" type="number" min="0"></label></div>
+<button class="in-btn" onclick="badd(1)">＋ Add Balance</button><button class="out-btn" onclick="badd(-1)">− Reduce Balance</button></div>
+<div class="qa noprint"><b style="color:var(--b)">New entry</b>
+<div class="qf"><label>Date<input type="date" id="qd" value="${tdy()}"></label><label class="w">Detail<input id="qt" placeholder="e.g. Cash received from Tariq Ali"></label><label>Amount<input id="qa" type="number" min="0"></label><label>Expected date <small>(only if not received yet)</small><input type="date" id="qe"></label></div>
+<button class="in-btn" onclick="qadd('in')">＋ Cash In</button><button class="out-btn" onclick="qadd('out')">− Cash Out</button></div>
+<div class="row2"><div><p class="sub2">Summary</p><table>
+<tr class="y"><td style="padding:3px 6px"><b>CASH IN HAND</b></td><td style="width:120px">${inp('cb.inhand',C.inhand,'num')}</td></tr>
+<tr><td style="padding:3px 6px">Total Cash In (entries)</td><td class="num in" style="padding:3px 6px" id="t1"></td></tr>
+<tr><td style="padding:3px 6px">Total Cash Out (entries)</td><td class="num out" style="padding:3px 6px" id="t2"></td></tr>
+<tr><td style="padding:3px 6px">+ Expected cash in</td><td class="num in" style="padding:3px 6px" id="t4"></td></tr>
+<tr><td style="padding:3px 6px">− Payments due</td><td class="num out" style="padding:3px 6px" id="t5"></td></tr>
+<tr class="g2"><td style="padding:3px 6px">Expected balance</td><td class="num" style="padding:3px 6px" id="t6"></td></tr></table></div>
+<div><p class="sub2">Expected cash (when it arrives)</p><div id="pl"></div></div></div>
+<div class="gap"></div>
+<p class="sub2">Balance history</p>
+<table class="cb"><tr><th style="width:92px">Date</th><th>Note</th><th style="width:100px">Amount</th><th style="width:110px">Balance after</th><th class="noprint" style="width:22px"></th></tr>
+${(C.hist||[]).map((h,i)=>`<tr><td style="padding:3px 6px">${fd(h.d)}</td><td style="padding:3px 6px">${h.t||'-'}</td><td class="num ${h.a<0?'out':'in'}" style="padding:3px 6px">${h.a<0?'−':'+'}${F(Math.abs(h.a))}</td><td class="num" style="padding:3px 6px">${F(h.b)}</td><td class="noprint"><button class="x" onclick="bdel(${i})">×</button></td></tr>`).join('')||'<tr><td colspan="5" class="c" style="height:34px">No balance added yet.</td></tr>'}</table>
+<div class="gap"></div>
+<p class="sub2">All entries</p>
+<table class="cb"><tr><th style="width:24px">#</th><th style="width:92px">Date</th><th>Detail</th><th style="width:82px">Type</th><th style="width:82px">Status</th><th style="width:92px">Expected</th><th style="width:82px">Amount</th><th class="noprint" style="width:22px"></th></tr>
+${C.rows.map((r,i)=>`<tr class="${r.s=='pending'?'pen':''}"><td class="c">${i+1}</td><td>${inp(`cb.rows.${i}.d`,r.d,'','date')}</td><td>${inp(`cb.rows.${i}.t`,r.t)}</td><td>${sel(`cb.rows.${i}.k`,r.k,[['in','Cash In'],['out','Cash Out']])}</td><td>${sel(`cb.rows.${i}.s`,r.s,[['done','Done'],['pending','Expected']])}</td><td>${inp(`cb.rows.${i}.due`,r.due,'','date')}</td><td>${inp(`cb.rows.${i}.a`,r.a,'num '+(r.k=='in'?'in':'out'))}</td><td class="noprint"><button class="x" onclick="del('cb.rows',${i})">×</button></td></tr>`).join('')||'<tr><td colspan="8" class="c" style="height:40px">No entries yet. Use the New entry box above.</td></tr>'}</table>`;
+
+const B=S.bill;
+document.getElementById('bill').innerHTML=`
+<div class="meta" style="font-size:18px">W/END : ${inp('bill.wend',B.wend)}</div><h2>BILL DETAIL</h2>
+<table style="font-size:20px"><tr><th style="width:60px">SR.</th><th>DETAIL</th><th style="width:160px">AMOUNT</th><th class="noprint" style="width:24px;border:0;background:none"></th></tr>
+${B.rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${inp(`bill.rows.${i}.t`,r.t,'c')}</td><td>${inp(`bill.rows.${i}.a`,r.a,'c')}</td><td class="noprint" style="border:0"><button class="x" onclick="del('bill.rows',${i})">×</button></td></tr>`).join('')}
+<tr><td></td><td class="c"><b>TOTAL</b></td><td class="c"><b id="bt"></b></td><td class="noprint" style="border:0"></td></tr></table>
+<button class="add" onclick="add('bill.rows',{t:'',a:''})">+ Add Row</button>`;
+
+const P=S.soap;let sr=0;
+document.getElementById('soap').innerHTML=`
+<div class="meta">DATE: ${inp('soap.date',P.date)}</div>
+<table class="soap"><tr class="zone"><td colspan="2">ZONE NAME</td><td colspan="5">${inp('soap.zone',P.zone,'c')}</td><td></td></tr>
+<tr class="zone"><td colspan="2">ZONAL MANAGER</td><td colspan="5">${inp('soap.mgr',P.mgr,'c')}</td><td></td></tr>
+<tr><th style="width:30px">S.R#</th><th style="width:130px">DISTRIBUTOR NAME</th>${P.prods.map((p,i)=>`<th>${inp(`soap.prods.${i}`,p,'c')}</th>`).join('')}<th style="width:100px">ASO</th></tr>
+${P.groups.map((g,gi)=>`${g.dist.map((d,di)=>`<tr><td class="c">${++sr}</td><td>${inp(`soap.groups.${gi}.dist.${di}.n`,d.n)}</td>${d.v.map((v,vi)=>`<td>${inp(`soap.groups.${gi}.dist.${di}.v.${vi}`,v,'c')}</td>`).join('')}${di==0?`<td class="aso" rowspan="${g.dist.length+1}">${inp(`soap.groups.${gi}.aso`,g.aso,'c')}<button class="x noprint" onclick="addD(${gi})">+row</button><button class="x noprint" onclick="delD(${gi})">−row</button></td>`:''}</tr>`).join('')}
+<tr class="sub"><td></td><td class="c">TOTAL</td>${P.prods.map((_,i)=>`<td class="t" id="s${gi}_${i}"></td>`).join('')}</tr>`).join('')}
+<tr class="sub"><td></td><td class="c">G.TOTAL</td>${P.prods.map((_,i)=>`<td class="gt" id="sg${i}"></td>`).join('')}<td></td></tr></table>`;
+U()}
+function U(){
+const L=S.ledger,C=S.cb,sum=a=>a.reduce((s,x)=>s+N(x.a),0),$=(i,v)=>{const e=document.getElementById(i);if(e)e.textContent=F(v)};
+// cash book
+const f=(k,s)=>sum(C.rows.filter(r=>r.k==k&&r.s==s)),tin=f('in','done'),tout=f('out','done'),bal=N(C.inhand),pin=f('in','pending'),pout=f('out','pending');
+$('t1',tin);$('t2',tout);$('t3',bal);$('t4',pin);$('t5',pout);$('t6',bal+pin-pout);$('c1',bal);$('c2',tin);$('c3',tout);$('c4',pin);$('ih',bal);$('ihc',bal);
+const pend=C.rows.map((r,i)=>({...r,i})).filter(r=>r.s=='pending'&&N(r.a)).sort((a,b)=>(a.due||'9')>(b.due||'9')?1:-1),t0=tdy();
+const pl=document.getElementById('pl');if(pl)pl.innerHTML=pend.length?`<table class="cb"><tr><th>Detail</th><th style="width:80px">Expected</th><th style="width:70px">Amount</th><th class="noprint" style="width:62px"></th></tr>${pend.map(r=>{const d=r.due?Math.round((new Date(r.due)-new Date(t0))/864e5):null,lb=d===null?'No date':d<0?`${-d} days late`:d==0?'Today':`${d} days left`;return `<tr><td style="padding:3px 6px">${r.k=='in'?'<span class="in">＋</span>':'<span class="out">−</span>'} ${r.t||'-'}</td><td style="padding:3px 6px" class="${d!==null&&d<0?'late':''}">${fd(r.due)}<br><small>${lb}</small></td><td class="num ${r.k=='in'?'in':'out'}" style="padding:3px 6px">${F(r.a)}</td><td class="noprint c"><button class="ok2" onclick="recv(${r.i})">${r.k=='in'?'Received':'Paid'}</button></td></tr>`}).join('')}</table>`:'<p style="color:#7a6a6f;margin:6px 0">Nothing expected. Fill "Expected date" in a new entry to track it here.</p>';
+// ledger
+const pt=sum(L.people),bt=sum(L.bills),l1=N(L.inhand)+N(L.incentive),l5=N(L.trader)+N(L.cash),am=pt+bt+l5;
+$('lp',pt);$('lb',bt);$('l1',l1);$('l2',l1);$('l3',am);$('l4',l1-am);$('k1',pt);$('k2',am);$('k3',l1-am);document.getElementById('k3c').className='kpi'+(l1-am<0?' neg':'');$('l5',l5);$('bt',sum(S.bill.rows));
+const g=[0,0,0,0,0];S.soap.groups.forEach((G,gi)=>{const t=[0,0,0,0,0];G.dist.forEach(d=>d.v.forEach((v,i)=>t[i]+=N(v)));t.forEach((v,i)=>{$(`s${gi}_${i}`,v);g[i]+=v})});
+g.forEach((v,i)=>$('sg'+i,v));localStorage.setItem('wm',JSON.stringify(S))}
+function add(p,o){arr(p).push(o);R()}
+function del(p,i){arr(p).splice(i,1);R()}
+function qadd(k){const v=id=>document.getElementById(id).value,a=v('qa');if(!N(a))return alert('Please enter an amount.');const e=v('qe');S.cb.rows.push({d:v('qd')||tdy(),t:v('qt'),k:k,s:e?'pending':'done',due:e,a:a});R()}
+function badd(g){const v=id=>document.getElementById(id).value,a=N(v('ba'));if(!a)return alert('Please enter an amount.');const C=S.cb;C.inhand=N(C.inhand)+g*a;C.hist.push({d:v('bd')||tdy(),t:v('bt'),a:g*a,b:C.inhand});R()}
+function bdel(i){const C=S.cb,h=C.hist[i];if(!confirm('Delete this and reverse its amount?'))return;C.inhand=N(C.inhand)-N(h.a);C.hist.splice(i,1);R()}
+function recv(i){const r=S.cb.rows[i];r.s='done';r.d=tdy();R()}
+function addD(g){S.soap.groups[g].dist.push({n:'',v:["","","","",""]});R()}
+function delD(g){if(S.soap.groups[g].dist.length>1){S.soap.groups[g].dist.pop();R()}}
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){setp(k,e.target.value);U();if(e.target.tagName=='SELECT')R()}});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('active',s.id==b.dataset.t))});
+R();
+</script></body></html>
